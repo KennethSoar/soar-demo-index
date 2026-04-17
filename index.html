@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOAR AI — Meeting Intelligence Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --soar-navy: #0f172a;
+      --soar-blue: #2563eb;
+      --soar-blue-light: #eff6ff;
+      --soar-blue-border: #bfdbfe;
+      --soar-green: #16a34a;
+      --soar-purple: #7c3aed;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* === HEADER === */
+    .site-header {
+      background: var(--soar-navy);
+      color: white;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    .soar-logo {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .soar-logo span { color: #60a5fa; }
+
+    .soar-product {
+      font-size: 12px;
+      color: #475569;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* === MEETING INFO BAR === */
+    .meeting-info {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meeting-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .meeting-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 5px;
+    }
+
+    .meta-chip {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .participant-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .participant-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-page);
+      border-radius: 20px;
+      padding: 4px 10px 4px 5px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* === TRANSCRIPT === */
+    .transcript-container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 16px 0;
+    }
+
+    .transcript-block {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .speaker-col {
+      flex-shrink: 0;
+      width: 88px;
+      text-align: right;
+      padding-top: 1px;
+    }
+
+    .speaker-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .speech-col { flex: 1; }
+
+    .speech-text {
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    /* === AGENT CARDS === */
+    .agent-card {
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 8px 0 26px 0;
+      border-left-width: 4px;
+      border-left-style: solid;
+      border-top: 1.5px solid;
+      border-right: 1.5px solid;
+      border-bottom: 1.5px solid;
+    }
+
+    .agent-card-blue {
+      background: var(--soar-blue-light);
+      border-left-color: var(--soar-blue);
+      border-color: var(--soar-blue-border);
+    }
+
+    .agent-card-purple {
+      background: #f5f3ff;
+      border-left-color: var(--soar-purple);
+      border-color: #ddd6fe;
+    }
+
+    .agent-card-green {
+      background: #f0fdf4;
+      border-left-color: var(--soar-green);
+      border-color: #bbf7d0;
+    }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .agent-icon { font-size: 17px; }
+
+    .agent-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .agent-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .agent-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .agent-action-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, transform 0.1s;
+      font-family: inherit;
+      letter-spacing: 0.1px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn:disabled { cursor: default; }
+
+    .btn-blue { background: var(--soar-blue); color: white; }
+    .btn-blue:hover:not(:disabled) { background: #1d4ed8; }
+
+    .btn-purple { background: var(--soar-purple); color: white; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+
+    .btn-green-dark { background: #15803d; color: white; }
+    .btn-green-dark:hover:not(:disabled) { background: #166534; }
+
+    .btn-success { background: var(--soar-green); color: white; }
+
+    /* === TYPE 1 MODAL === */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: white;
+      border-radius: 16px;
+      padding: 36px 32px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+      text-align: center;
+      animation: modal-in 0.25s ease;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-agent-icon { font-size: 44px; margin-bottom: 12px; }
+    .modal-title { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+    .modal-thinking-text { color: var(--text-secondary); font-size: 14px; }
+
+    .thinking-dots {
+      display: inline-flex;
+      gap: 5px;
+      margin-top: 18px;
+    }
+
+    .thinking-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--soar-blue);
+      animation: dot-bounce 1.2s infinite;
+    }
+
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dot-bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-9px); opacity: 1; }
+    }
+
+    .modal-result { text-align: center; }
+    .result-icon { font-size: 52px; margin-bottom: 10px; animation: pop-in 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+
+    @keyframes pop-in {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .result-title { font-weight: 700; font-size: 20px; color: var(--soar-green); margin-bottom: 10px; }
+    .result-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 22px; }
+
+    .btn-close {
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 8px 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .btn-close:hover { background: var(--border); }
+
+    /* === TYPE 2 ROCKET OVERLAY === */
+    .rocket-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0a0f1e;
+      z-index: 300;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 100px;
+      overflow: hidden;
+    }
+
+    .rocket-overlay.active { display: flex; }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 60%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 10%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 75%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 35%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 82% 55%, white 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 15% 85%, #a8d8ff 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 65% 15%, #a8d8ff 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 80%, white 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 45%, white 0%, transparent 100%);
+      opacity: 0.6;
+    }
+
+    .rocket-emoji {
+      font-size: 72px;
+      position: relative;
+      z-index: 1;
+      animation: rocket-launch 2.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      filter: drop-shadow(0 0 20px rgba(96,165,250,0.5));
+    }
+
+    @keyframes rocket-launch {
+      0%   { transform: translateY(0) scale(1) rotate(-45deg); opacity: 1; }
+      15%  { transform: translateY(-30px) scale(1.08) rotate(-45deg); }
+      85%  { transform: translateY(-600px) scale(0.6) rotate(-45deg); opacity: 1; }
+      100% { transform: translateY(-900px) scale(0.2) rotate(-45deg); opacity: 0; }
+    }
+
+    .rocket-exhaust {
+      width: 6px;
+      background: linear-gradient(to bottom, #60a5fa 0%, #3b82f620 60%, transparent 100%);
+      border-radius: 3px;
+      position: relative;
+      z-index: 1;
+      margin-top: -12px;
+      animation: exhaust-grow 2.8s forwards;
+    }
+
+    @keyframes exhaust-grow {
+      0%   { height: 0; opacity: 0; }
+      10%  { opacity: 1; }
+      30%  { height: 60px; }
+      85%  { height: 300px; opacity: 0.7; }
+      100% { height: 500px; opacity: 0; }
+    }
+
+    .rocket-status {
+      color: #475569;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .rocket-complete {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      padding: 20px;
+      z-index: 2;
+    }
+
+    .rocket-complete.visible { animation: fade-up 0.5s ease; }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translate(-50%, -40%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    .rocket-complete-icon { font-size: 60px; margin-bottom: 16px; }
+    .rocket-complete-title { font-size: 30px; font-weight: 700; color: white; margin-bottom: 10px; }
+    .rocket-complete-detail { font-size: 15px; color: #64748b; line-height: 1.7; margin-bottom: 28px; }
+
+    .btn-close-dark {
+      background: rgba(255,255,255,0.08);
+      color: #94a3b8;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .btn-close-dark:hover { background: rgba(255,255,255,0.14); }
+
+    /* === TOOLKIT SECTION === */
+    .toolkit-section {
+      background: var(--soar-navy);
+      color: white;
+      padding: 48px 24px 56px;
+      margin-top: 0;
+    }
+
+    .toolkit-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .toolkit-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 10px;
+    }
+
+    .toolkit-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .toolkit-sub {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    .toolkit-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .toolkit-chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      transition: all 0.2s;
+    }
+
+    .toolkit-chip.lit {
+      background: rgba(37,99,235,0.25);
+      border-color: rgba(96,165,250,0.35);
+      color: #93c5fd;
+    }
+
+    .toolkit-footer {
+      font-size: 13px;
+      color: #334155;
+      font-style: italic;
+    }
+
+    /* === TRANSCRIPT DIVIDER === */
+    .t-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0 0;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .t-divider::before,
+    .t-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 580px) {
+      .speaker-col { width: 60px; }
+      .meeting-info { flex-direction: column; align-items: flex-start; }
+      .transcript-container { padding: 18px 12px 0; }
+      .modal-card { padding: 28px 20px; }
+      .toolkit-title { font-size: 20px; }
+      .rocket-complete-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div class="soar-logo">SOAR <span>AI</span></div>
+    <div class="soar-product">Meeting Intelligence</div>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    Recording
+  </div>
+</header>
+
+<!-- ═══ MEETING INFO ═══ -->
+<div class="meeting-info">
+  <div>
+    <div class="meeting-title">Product Demo — What Zoom Can't Do</div>
+    <div class="meeting-meta">
+      <span class="meta-chip">📅 April 18, 2026</span>
+      <span class="meta-chip">⏱ 52 min</span>
+      <span class="meta-chip">🔒 SOAR Meeting Intelligence</span>
+    </div>
+  </div>
+  <div class="participant-chips">
+    <div class="participant-chip">
+      <div class="avatar" style="background:#2563eb;">RW</div>
+      Ryan Walsh · SOAR Sales
+    </div>
+    <div class="participant-chip">
+      <div class="avatar" style="background:#059669;">AC</div>
+      Alex Chen · Meridian Capital
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TRANSCRIPT ═══ -->
+<div class="transcript-container">
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">00:00</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Alex, quick thing before we get into it — I'm going to show you something today that your Zoom subscription can't do. We're recording this call right now. By the time we hang up, you'll see exactly why that matters."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">00:28</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Intriguing. I've looked at Otter, Fireflies, the Zoom AI summary. They feel like features, not solutions."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">00:34</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Exactly right. Every one of those tools gives you a transcript — a wall of text. And then it stops. That's where SOAR starts. Let me show you something from a call Paul had with a family office last week. The meeting ended. Here's what was ready the moment it did."</div>
+    </div>
+  </div>
+
+  <!-- ── AGENT 1: Investor Outreach (Type 1 — Modal) ── -->
+  <div class="agent-card agent-card-blue">
+    <div class="agent-header">
+      <span class="agent-icon">🤖</span>
+      <span class="agent-label" style="color:var(--soar-blue);">SOAR Agent Ready</span>
+    </div>
+    <div class="agent-name">Investor Outreach Agent</div>
+    <div class="agent-desc">3 investors discussed in this meeting. Follow-up drafted in Paul Allen's voice — ready to deliver before anyone opens their email client.</div>
+    <div class="agent-action-row">
+      <button class="btn btn-blue" id="btn-outreach" onclick="launchOutreach()">Launch Agent →</button>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">01:52</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"It actually sent. Before anyone touched a keyboard."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">01:58</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Drafted in your CEO's voice, from the context of what was actually said in the room. Not a template. Here's the thing your executive assistant used to own full-time."</div>
+    </div>
+  </div>
+
+  <!-- ── AGENT 2: Scheduling (Type 2 — Rocket) ── -->
+  <div class="agent-card agent-card-purple">
+    <div class="agent-header">
+      <span class="agent-icon">🚀</span>
+      <span class="agent-label" style="color:var(--soar-purple);">SOAR Agent Ready</span>
+    </div>
+    <div class="agent-name">Scheduling Agent</div>
+    <div class="agent-desc">Next check-in needed. Matching availability across all 4 attendees — calendar invite sent the moment you approve.</div>
+    <div class="agent-action-row">
+      <button class="btn btn-purple" id="btn-schedule" onclick="launchSchedule()">Schedule It →</button>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">03:08</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Two weeks of my chief of staff's calendar time. Gone."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">03:13</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"That's not even what usually gets people. It's this — what happens when someone in a meeting makes a commitment, and then life moves on?"</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">03:24</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"That's where things fall apart for us. We had a fund manager miss a limited partner update last quarter because it just never got flagged. Everyone assumed someone else owned it."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">03:34</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Every commitment made in a meeting is extracted, tracked, and owned. Like this one — you just said you'd review the data room by Friday. SOAR caught it."</div>
+    </div>
+  </div>
+
+  <!-- ── AGENT 3: Action Tracker (Type 3 — Checkbox) ── -->
+  <div class="agent-card agent-card-green">
+    <div class="agent-header">
+      <span class="agent-icon">✅</span>
+      <span class="agent-label" style="color:var(--soar-green);">SOAR Agent Ready</span>
+    </div>
+    <div class="agent-name">Action Tracker</div>
+    <div class="agent-desc">Commitment detected: <strong>Alex Chen</strong> to review data room by <strong>April 22</strong>. Confirm to track — SOAR will follow up automatically if it goes unresolved.</div>
+    <div class="agent-action-row">
+      <button class="btn btn-green-dark" id="btn-track" onclick="launchTrack(this)">Confirm & Track →</button>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">04:18</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"How do we actually get started?"</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">04:22</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Day one, we start recording. Day 30, we sit down together and you see exactly what your SOAR toolkit looks like — built from your actual conversations. Every organization is different. We don't hand you a template. We hand you a toolkit built from what your meetings actually contain."</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#059669;">Alex</div>
+      <div class="timestamp">04:50</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"And Paul's vision is to deploy this across every type of organization?"</div>
+    </div>
+  </div>
+
+  <div class="transcript-block">
+    <div class="speaker-col">
+      <div class="speaker-name" style="color:#2563eb;">Ryan</div>
+      <div class="timestamp">04:54</div>
+    </div>
+    <div class="speech-col">
+      <div class="speech-text">"Paul calls it a fleet. You finish a meeting, and instead of one person scrambling to do follow-up, a fleet of specialized agents is dispatched — research, outreach, scheduling, compliance checks. All from one conversation. By day 30, your fleet starts to take shape."</div>
+    </div>
+  </div>
+
+  <div class="t-divider">Your day 30 toolkit</div>
+
+</div><!-- /transcript-container -->
+
+
+<!-- ═══ DAY 30 TOOLKIT ═══ -->
+<div class="toolkit-section">
+  <div class="toolkit-inner">
+    <div class="toolkit-eyebrow">Day 30 Deliverable</div>
+    <div class="toolkit-title">Your SOAR Toolkit — Built from Your Meetings</div>
+    <div class="toolkit-sub">These agents emerge from 30 days of your actual conversations.<br>No templates. No guesswork. Built from what your meetings reveal.</div>
+
+    <div class="toolkit-grid">
+      <div class="toolkit-chip lit" id="chip-outreach">🤖 Investor Outreach</div>
+      <div class="toolkit-chip lit" id="chip-schedule">🚀 Meeting Scheduler</div>
+      <div class="toolkit-chip lit" id="chip-track">✅ Action Tracker</div>
+      <div class="toolkit-chip">📊 Portfolio Monitor</div>
+      <div class="toolkit-chip">📋 Pre-Call Brief</div>
+      <div class="toolkit-chip">📧 LP Update Drafter</div>
+      <div class="toolkit-chip">🔍 Due Diligence Research</div>
+      <div class="toolkit-chip">📁 Deal Room Organizer</div>
+      <div class="toolkit-chip">📞 Follow-Up Sequencer</div>
+      <div class="toolkit-chip">⚖️ Compliance Checker</div>
+      <div class="toolkit-chip" style="font-style:italic;">+ Your custom agents</div>
+    </div>
+
+    <div class="toolkit-footer">Highlighted agents launched in this demo. The rest are built from what your meetings reveal.</div>
+  </div>
+</div>
+
+
+<!-- ═══ TYPE 1: MODAL ═══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+
+    <div id="modal-thinking">
+      <div class="modal-agent-icon">🤖</div>
+      <div class="modal-title">Investor Outreach Agent</div>
+      <div class="modal-thinking-text">Drafting follow-up in Paul Allen's voice...</div>
+      <div class="thinking-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="modal-result hidden" id="modal-result">
+      <div class="result-icon">✅</div>
+      <div class="result-title">Emails Sent</div>
+      <div class="result-detail">
+        Follow-up delivered to <strong>3 investors</strong> from today's meeting.<br>
+        Drafted in Paul Allen's voice from meeting context.<br><br>
+        <em>24-page research report compiled and attached.</em>
+      </div>
+      <button class="btn-close" onclick="closeModal()">Done</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ TYPE 2: ROCKET OVERLAY ═══ -->
+<div class="rocket-overlay" id="rocket-overlay">
+  <div class="stars"></div>
+
+  <div class="rocket-complete hidden" id="rocket-complete">
+    <div class="rocket-complete-icon">📅</div>
+    <div class="rocket-complete-title">Task Completed</div>
+    <div class="rocket-complete-detail">
+      Next meeting scheduled:<br>
+      <strong style="color:white;">April 25, 2026 · 10:00 AM CDT</strong><br><br>
+      Calendar invites sent to 4 attendees.
+    </div>
+    <button class="btn-close-dark" onclick="closeRocket()">Done</button>
+  </div>
+
+  <div id="rocket-anim" style="display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;">
+    <div class="rocket-emoji">🚀</div>
+    <div class="rocket-exhaust"></div>
+    <div class="rocket-status">Scheduling...</div>
+  </div>
+
+</div>
+
+
+<script>
+  // ── Type 1: Modal + thinking → result ──
+  function launchOutreach() {
+    const btn = document.getElementById('btn-outreach');
+    btn.disabled = true;
+    btn.textContent = '✓ Delivered';
+    btn.className = 'btn btn-success';
+    document.getElementById('modal-overlay').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('modal-thinking').classList.add('hidden');
+      document.getElementById('modal-result').classList.remove('hidden');
+    }, 2700);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+    setTimeout(() => {
+      document.getElementById('modal-thinking').classList.remove('hidden');
+      document.getElementById('modal-result').classList.add('hidden');
+    }, 250);
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Type 2: Rocket launch → task completed ──
+  function launchSchedule() {
+    const btn = document.getElementById('btn-schedule');
+    btn.disabled = true;
+    btn.textContent = '✓ Scheduled';
+    btn.className = 'btn btn-success';
+    document.getElementById('rocket-overlay').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('rocket-anim').style.opacity = '0';
+      document.getElementById('rocket-anim').style.transition = 'opacity 0.4s';
+      document.getElementById('rocket-complete').classList.remove('hidden');
+      document.getElementById('rocket-complete').classList.add('visible');
+    }, 3000);
+  }
+
+  function closeRocket() {
+    document.getElementById('rocket-overlay').classList.remove('active');
+    setTimeout(() => {
+      document.getElementById('rocket-anim').style.opacity = '1';
+      document.getElementById('rocket-anim').style.transition = '';
+      document.getElementById('rocket-complete').classList.add('hidden');
+      document.getElementById('rocket-complete').classList.remove('visible');
+    }, 300);
+  }
+
+  // ── Type 3: Instant green checkbox ──
+  function launchTrack(btn) {
+    btn.disabled = true;
+    btn.textContent = '✓ Tracked';
+    btn.className = 'btn btn-success';
+    btn.style.transform = 'scale(1.06)';
+    setTimeout(() => { btn.style.transform = 'scale(1)'; btn.style.transition = 'transform 0.2s'; }, 150);
+  }
+</script>
+
+</body>
+</html>
